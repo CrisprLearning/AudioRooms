@@ -1,7 +1,7 @@
 # Crispr Audio Room (`meeting-room-app`)
 
 Standalone web client for **mentor Audio Rooms**, deployed to GitHub Pages at the
-custom domain **room.crisprlearning.com**. It is a sibling of `forms-app` and
+custom domain **room.crisprlearning.in**. It is a sibling of `forms-app` and
 `player-app`: its own git repo, its own Vite build to `docs/`, no shared code
 with the admin SPA.
 
@@ -14,7 +14,7 @@ for the host to admit them to the stage.
 ## URL
 
 ```
-https://room.crisprlearning.com/?id=<audio_stream_id>&t=<access_token>
+https://room.crisprlearning.in/?id=<audio_stream_id>&t=<access_token>
 ```
 
 | Param | Required | Meaning |
@@ -70,7 +70,7 @@ VITE_MOCK_MODE=auto                    # auto | true | false
 npm run build            # → docs/ (+ 404.html, CNAME)
 ```
 
-GitHub Pages serves `docs/` on `main` at `room.crisprlearning.com`. Set up the
+GitHub Pages serves `docs/` on `main` at `room.crisprlearning.in`. Set up the
 repo's Pages source to the `docs` folder, same as `forms-app` / `player-app`.
 
 ## Architecture
