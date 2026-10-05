@@ -10,7 +10,7 @@
 
 import { API_BASE } from '../config.js';
 
-const BASE = `${API_BASE}/api/restricted/audio-streams`;
+const BASE = `${API_BASE}/api/admin/audio-streams`;
 
 function authHeaders(token) {
   const h = { Accept: 'application/json' };
@@ -21,14 +21,16 @@ function authHeaders(token) {
 async function parseError(res) {
   let body = null;
   try { body = await res.json(); } catch { /* ignore */ }
-  const env = body?.error || {};
+  // { success:false, error:{ code, message, fields? } } — codes are lowercase
+  // (e.g. stream_token_failed, not_found, unauthorized).
+  const env = body?.error && typeof body.error === 'object' ? body.error : {};
   const err = new Error(env.message || `HTTP ${res.status}`);
-  err.code = env.code || (res.status === 404 ? 'NOT_FOUND' : res.status === 401 ? 'UNAUTHORIZED' : 'HTTP_ERROR');
+  err.code = env.code ? String(env.code).toLowerCase() : (res.status === 404 ? 'not_found' : res.status === 401 ? 'unauthorized' : 'http_error');
   err.status = res.status;
   return err;
 }
 
-// GET /restricted/audio-streams/{id} → the AudioStream resource (title, host,
+// GET /admin/audio-streams/{id} → the AudioStream resource (title, host,
 // cohosts, audience, status, stream).
 export async function fetchSession(id, token) {
   const res = await fetch(`${BASE}/${encodeURIComponent(id)}`, { headers: authHeaders(token) });
@@ -37,7 +39,7 @@ export async function fetchSession(id, token) {
   return body.data || body;
 }
 
-// POST /restricted/audio-streams/{id}/token → short-lived getstream credentials
+// POST /admin/audio-streams/{id}/token → short-lived getstream credentials
 // scoped to this call: { api_key, token, call_type, call_id, user_id, role }.
 export async function mintStreamToken(id, token) {
   const res = await fetch(`${BASE}/${encodeURIComponent(id)}/token`, {
@@ -49,7 +51,7 @@ export async function mintStreamToken(id, token) {
   return body.data || body;
 }
 
-// POST /restricted/audio-streams/{id}/go-live — host opens the room.
+// POST /admin/audio-streams/{id}/go-live — host opens the room.
 export async function goLive(id, token) {
   const res = await fetch(`${BASE}/${encodeURIComponent(id)}/go-live`, {
     method: 'POST',
@@ -60,7 +62,7 @@ export async function goLive(id, token) {
   return body.data || body;
 }
 
-// POST /restricted/audio-streams/{id}/end — host closes the room.
+// POST /admin/audio-streams/{id}/end — host closes the room.
 export async function endRoom(id, token) {
   const res = await fetch(`${BASE}/${encodeURIComponent(id)}/end`, {
     method: 'POST',

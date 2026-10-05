@@ -4,7 +4,7 @@
 // dynamically so the app keeps building/running in mock mode when the optional
 // `@stream-io/video-client` dependency isn't installed.
 //
-// Credentials come from POST /restricted/audio-streams/{id}/token:
+// Credentials come from POST /admin/audio-streams/{id}/token:
 //   { api_key, token, call_type, call_id, user_id, role }
 //
 // audio_room model: host + co-hosts publish audio; the audience listens. With
