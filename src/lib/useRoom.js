@@ -4,12 +4,38 @@ import { fetchSession, mintStreamToken, demoSession } from './api.js';
 import { createMockEngine } from './mockRoom.js';
 import { createStreamEngine } from './streamRoom.js';
 
-// /?id=<audio_stream_id>&t=<access_token>&name=<display>&role=<host|cohost|listener>
+// /?id=<audio_stream_id>&name=<display>&role=<host|cohost|listener>#t=<access_token>
+// The access token arrives in the URL fragment, which the browser never sends
+// to a server (no access logs, proxies or Referer headers see it). The older
+// `?t=` / `?token=` query form is still accepted for links already in use.
+// Once read, the token is taken out of the address bar, so it is not left in
+// the browser history, a bookmark, a copied link or a screenshot. It is kept
+// for this tab only (sessionStorage), so a reload stays signed in to the room.
+const TOKEN_KEYS = ['t', 'token'];
+const tokenStoreKey = (id) => `crisprRoomToken:${id}`;
+
+function takeTokenFromAddress(id) {
+  const url = new URL(window.location.href);
+  const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
+  const token = hash.get('t') || hash.get('token') || url.searchParams.get('t') || url.searchParams.get('token') || '';
+  if (token) {
+    TOKEN_KEYS.forEach((key) => { hash.delete(key); url.searchParams.delete(key); });
+    url.hash = hash.toString();
+    try {
+      window.sessionStorage.setItem(tokenStoreKey(id), token);
+      window.history.replaceState(window.history.state, '', url.toString());
+    } catch { /* storage or history unavailable: the token simply stays in the address */ }
+    return token;
+  }
+  try { return window.sessionStorage.getItem(tokenStoreKey(id)) || ''; } catch { return ''; }
+}
+
 function parseParams() {
   const p = new URLSearchParams(window.location.search);
+  const id = p.get('id') || '';
   return {
-    id: p.get('id') || '',
-    token: p.get('t') || p.get('token') || '',
+    id,
+    token: takeTokenFromAddress(id),
     name: p.get('name') || 'You',
     role: p.get('role') || '',
   };
