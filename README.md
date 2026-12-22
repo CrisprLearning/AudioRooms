@@ -14,29 +14,34 @@ for the host to admit them to the stage.
 ## URL
 
 ```
-https://room.crisprlearning.in/?id=<audio_stream_id>&t=<access_token>
+https://room.crisprlearning.in/?id=<audio_stream_id>#t=<access_token>
 ```
 
 | Param | Required | Meaning |
 |------|----------|---------|
 | `id`   | yes | The `audio_streams` session id (matches the admin row). |
-| `t`    | for live audio | The caller's admin access token. The backend uses it to mint getstream credentials and decide the caller's role (host / co-host / listener). |
+| `t`    | for live audio | The caller's admin access token, in the fragment (`#t=`) so no server, proxy or Referer header sees it. The backend uses it to mint getstream credentials and decide the caller's role (host / co-host / listener). The app removes it from the address bar once read and keeps it for that tab only. `?t=` still works for older links. |
 | `name` | no | Display name override. |
 | `role` | no | Demo only — forces `host` / `cohost` / `listener` in mock mode. |
 
 Without a real token (or with `t=demo`) the app runs in **mock mode**: the full
-UI with simulated participants and no backend. This is the default for local
-preview and matches the demo-fallback pattern used across the project.
+UI with simulated participants and no backend. A local run (localhost) also
+falls back to mock mode when the backend can't be reached; the deployed room
+shows the real error instead (`VITE_MOCK_MODE` overrides either way).
+
+The deployed room calls the production API (`https://crisprtech.app`), as the
+admin console does; set `VITE_API_BASE` at build time to point it elsewhere,
+for example `VITE_API_BASE=https://stage.crisprtech.app npm run build`.
 
 ## Backend dependency
 
 Talks to the `audio_streams` module (see `docs/audio-streams-contract.md` in the
 main repo). Endpoints used:
 
-- `GET  /api/restricted/audio-streams/{id}` — session details
-- `POST /api/restricted/audio-streams/{id}/token` — getstream credentials `{ api_key, token, call_type, call_id, user_id, role }`
-- `POST /api/restricted/audio-streams/{id}/go-live` — host opens the room
-- `POST /api/restricted/audio-streams/{id}/end` — host closes the room
+- `GET  /api/admin/audio-streams/{id}` — session details
+- `POST /api/admin/audio-streams/{id}/token` — getstream credentials `{ api_key, token, call_type, call_id, user_id, role }`
+- `POST /api/admin/audio-streams/{id}/go-live` — host opens the room
+- `POST /api/admin/audio-streams/{id}/end` — host closes the room
 
 > **Security note:** passing the admin token in the URL is the pragmatic v1
 > handoff. Prefer a short-lived, single-room ticket minted by the backend at

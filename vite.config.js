@@ -3,7 +3,7 @@
 // `main`). The custom domain serves from root, so `base` stays '/'.
 //
 // The app is opened as a single URL with a query string:
-//   https://room.crisprlearning.in/?id=<audio_stream_id>&t=<access_token>
+//   https://room.crisprlearning.in/?id=<audio_stream_id>#t=<access_token>
 // so there is no path routing to fall back — index.html at root is enough. We
 // still emit a 404.html copy so any accidental deep link resolves to the SPA.
 
