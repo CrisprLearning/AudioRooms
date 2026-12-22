@@ -29,9 +29,11 @@ UI with simulated participants and no backend. A local run (localhost) also
 falls back to mock mode when the backend can't be reached; the deployed room
 shows the real error instead (`VITE_MOCK_MODE` overrides either way).
 
-The deployed room calls the production API (`https://crisprtech.app`), as the
-admin console does; set `VITE_API_BASE` at build time to point it elsewhere,
-for example `VITE_API_BASE=https://stage.crisprtech.app npm run build`.
+The deployed room calls the backend the admin console calls by default
+(`https://stage.crisprtech.app` today), since the token it hands over is only
+valid there. Set `VITE_API_BASE` at build time to point it elsewhere, for
+example `VITE_API_BASE=https://crisprtech.app npm run build` for production,
+and keep it in step with the console's `DEFAULT_API_ORIGIN`.
 
 ## Backend dependency
 

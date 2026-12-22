@@ -7,11 +7,13 @@ const ON_LOCALHOST = typeof window !== 'undefined'
   && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 
 // The backend origin (no trailing /api). VITE_API_BASE wins when set, e.g.
-// VITE_API_BASE=https://stage.crisprtech.app for a stage build. Otherwise the
-// deployed room talks to the production API, as the admin console does, and a
-// local run uses the same origin (mock data unless a proxy is set up).
+// VITE_API_BASE=https://crisprtech.app for a production build. Otherwise the
+// deployed room talks to the same backend the admin console calls by default
+// (stage, see crisprPilot src/lib/api.js): the token it hands over is only
+// valid there. A local run uses the same origin (mock data unless proxied).
 // GitHub Pages has no /api of its own, so an empty base there can never work.
-export const API_BASE = String(import.meta.env?.VITE_API_BASE || (ON_LOCALHOST ? '' : 'https://crisprtech.app')).replace(/\/+$/, '');
+// Keep this in step with the console's DEFAULT_API_ORIGIN.
+export const API_BASE = String(import.meta.env?.VITE_API_BASE || (ON_LOCALHOST ? '' : 'https://stage.crisprtech.app')).replace(/\/+$/, '');
 
 export const MOUNT_ID = 'room-root';
 
